@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Permit Requirements Assessment | USA Triathlon Race Director Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600;700&family=Source+Sans+3:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --navy:#0C2340;--red:#E31837;--bright-red:#CE1141;--dark-blue:#13294B;
+  --steel-blue:#4B7C9B;--light-gray:#D6D6D6;--charcoal:#3E3E3E;--white:#FFFFFF;
+  --bg:#F7F8FA;--card-shadow:0 2px 12px rgba(12,35,64,0.08);
+}
+html{font-size:16px;scroll-behavior:smooth}
+body{font-family:'Source Sans 3',sans-serif;background:var(--bg);color:var(--charcoal);line-height:1.6;min-height:100vh}
+
+.header{background:var(--navy);padding:1.5rem 2rem;position:relative;overflow:hidden}
+.header::after{content:'';position:absolute;bottom:0;left:0;right:0;height:4px;background:linear-gradient(90deg,var(--red),var(--bright-red),var(--red))}
+.header-logo{height:50px;width:auto;flex-shrink:0;margin-right:.5rem}
+.header-inner{max-width:900px;margin:0 auto;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.header-text{display:flex;flex-direction:column;gap:.2rem;flex:1}
+.header-badge{background:var(--red);color:var(--white);font-family:'Bebas Neue',sans-serif;font-size:.75rem;letter-spacing:.12em;padding:.2rem .6rem;border-radius:3px}
+.header h1{font-family:'Bebas Neue',sans-serif;color:var(--white);font-size:1.6rem;letter-spacing:.04em;line-height:1.1}
+.header p{color:var(--steel-blue);font-family:'Barlow Condensed',sans-serif;font-size:.95rem}
+
+.container{max-width:900px;margin:0 auto;padding:1.5rem 1.25rem 3rem}
+
+.intro{background:var(--white);border-left:4px solid var(--steel-blue);padding:1rem 1.25rem;margin-bottom:1.5rem;border-radius:0 6px 6px 0;font-size:.9rem;color:#555;line-height:1.55}
+.intro strong{color:var(--navy)}
+
+/* Progress */
+.progress-bar{background:var(--white);border-radius:8px;box-shadow:var(--card-shadow);padding:1rem 1.25rem;margin-bottom:1.5rem;display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+.progress-bar .label{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.85rem;color:var(--navy);white-space:nowrap}
+.progress-track{flex:1;height:10px;background:#e8ecf0;border-radius:5px;overflow:hidden;min-width:120px}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--red),var(--bright-red));border-radius:5px;transition:width .5s cubic-bezier(.25,1,.5,1);width:0%}
+.progress-count{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--navy)}
+
+/* Question cards */
+.question-section{margin-bottom:1.5rem}
+.section-label{font-family:'Bebas Neue',sans-serif;font-size:1.1rem;color:var(--navy);letter-spacing:.04em;margin-bottom:.75rem;display:flex;align-items:center;gap:.5rem}
+.section-icon{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--white);flex-shrink:0}
+.section-icon.venue{background:var(--navy)}
+.section-icon.course{background:var(--red)}
+.section-icon.equip{background:var(--steel-blue)}
+.section-icon.fb{background:var(--bright-red)}
+.section-icon.health{background:var(--dark-blue)}
+
+.q-card{background:var(--white);border-radius:8px;box-shadow:var(--card-shadow);margin-bottom:.75rem;overflow:hidden;transition:box-shadow .2s}
+.q-card:hover{box-shadow:0 3px 16px rgba(12,35,64,.12)}
+
+.q-row{display:flex;align-items:center;gap:.75rem;padding:.85rem 1.25rem;cursor:pointer;user-select:none;transition:background .15s}
+.q-row:hover{background:#fafbfc}
+
+.q-toggle{width:42px;height:24px;border-radius:12px;background:#d0d5dd;position:relative;flex-shrink:0;transition:background .25s}
+.q-toggle::after{content:'';position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--white);box-shadow:0 1px 3px rgba(0,0,0,.15);transition:transform .25s}
+.q-card.active .q-toggle{background:var(--red)}
+.q-card.active .q-toggle::after{transform:translateX(18px)}
+.q-card.na .q-toggle{background:var(--light-gray)}
+
+.q-text{flex:1}
+.q-text .q-title{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:.95rem;color:var(--dark-blue);line-height:1.3}
+.q-text .q-hint{font-size:.78rem;color:#999;line-height:1.35;margin-top:.1rem}
+
+.q-status{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;padding:.15rem .5rem;border-radius:3px;flex-shrink:0}
+.q-status.yes{background:#e8f5e9;color:#2e7d32}
+.q-status.no{background:#f5f5f5;color:#bbb}
+
+/* Results */
+.results-section{display:none;margin-top:2rem}
+.results-section.visible{display:block;animation:fadeUp .4s ease-out}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+
+.results-header{background:var(--navy);color:var(--white);padding:1.25rem 1.5rem;border-radius:8px 8px 0 0;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.75rem}
+.results-header h2{font-family:'Bebas Neue',sans-serif;font-size:1.35rem;letter-spacing:.04em}
+.results-count{font-family:'Bebas Neue',sans-serif;font-size:1.8rem;color:var(--white);line-height:1}
+.results-count-label{font-family:'Barlow Condensed',sans-serif;font-size:.75rem;text-transform:uppercase;letter-spacing:.08em;opacity:.7}
+
+.results-body{background:var(--white);border-radius:0 0 8px 8px;box-shadow:var(--card-shadow);padding:1.5rem}
+
+.permit-group{margin-bottom:1.5rem}
+.permit-group:last-child{margin-bottom:0}
+.permit-group-label{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.9rem;text-transform:uppercase;letter-spacing:.06em;color:var(--steel-blue);padding-bottom:.4rem;border-bottom:2px solid #eef1f5;margin-bottom:.6rem;display:flex;align-items:center;gap:.5rem}
+.group-count{background:var(--steel-blue);color:var(--white);font-family:'Bebas Neue',sans-serif;font-size:.75rem;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+
+.permit-item{padding:.65rem 0;border-bottom:1px solid #f0f2f5;display:flex;gap:.75rem;align-items:flex-start}
+.permit-item:last-child{border-bottom:none}
+.permit-check{color:var(--red);font-size:1rem;flex-shrink:0;margin-top:.1rem}
+.permit-name{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:.9rem;color:var(--navy)}
+.permit-desc{font-size:.8rem;color:#777;line-height:1.4;margin-top:.15rem}
+
+.no-permits{text-align:center;padding:2rem;color:#999;font-size:.95rem}
+
+/* Timeline */
+.timeline-section{margin-top:1.5rem;padding-top:1.5rem;border-top:2px solid #eef1f5}
+.timeline-section h3{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.95rem;color:var(--navy);margin-bottom:1rem}
+.timeline{display:flex;gap:0;position:relative;overflow-x:auto;padding-bottom:.5rem}
+.timeline-step{flex:1;min-width:110px;text-align:center;position:relative;padding-top:2rem}
+.timeline-step::before{content:'';position:absolute;top:.65rem;left:0;right:0;height:3px;background:#e0e4ea}
+.timeline-step:first-child::before{left:50%}
+.timeline-step:last-child::before{right:50%}
+.timeline-dot{width:16px;height:16px;border-radius:50%;background:var(--navy);position:absolute;top:.25rem;left:50%;transform:translateX(-50%);z-index:1}
+.timeline-step:nth-child(odd) .timeline-dot{background:var(--red)}
+.timeline-label{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:.72rem;color:var(--dark-blue);line-height:1.25;padding:0 .25rem}
+.timeline-who{font-size:.65rem;color:#999;margin-top:.15rem;font-family:'Source Sans 3',sans-serif}
+
+/* Buttons */
+.action-bar{display:flex;gap:.75rem;margin-top:1.5rem;flex-wrap:wrap}
+.btn{font-family:'Barlow Condensed',sans-serif;font-weight:600;font-size:.9rem;padding:.55rem 1.25rem;border-radius:6px;border:none;cursor:pointer;transition:all .2s}
+.btn-primary{background:var(--red);color:var(--white);box-shadow:0 3px 12px rgba(227,24,55,.2)}
+.btn-primary:hover{background:var(--bright-red);transform:translateY(-1px)}
+.btn-outline{background:transparent;color:var(--steel-blue);border:1.5px solid var(--steel-blue)}
+.btn-outline:hover{background:var(--steel-blue);color:var(--white)}
+.btn-navy{background:var(--navy);color:var(--white)}
+.btn-navy:hover{background:var(--dark-blue)}
+
+.footer{text-align:center;padding:1.5rem;font-size:.75rem;color:#aaa;font-family:'Barlow Condensed',sans-serif}
+
+@media(max-width:640px){
+  .header h1{font-size:1.3rem}
+  .timeline-step{min-width:90px}
+  .timeline-label{font-size:.65rem}
+}
+
+@media print{
+  body{background:white}
+  .header::after{display:none}
+  .action-bar,.progress-bar{display:none}
+  .question-section{display:none}
+  .results-section{display:block!important}
+  .q-card,.results-body{box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-inner">
+    <img src="https://raw.githubusercontent.com/JustinTrolle/USAT-Images/69b6aab23b4b83a5a48a695384609d41462aac46/USA_Triathlon_Events_Logo_Transparent.png" alt="USA Triathlon Events" class="header-logo">
+    <div class="header-text">
+      <div><span class="header-badge">RACE DIRECTOR TOOL</span></div>
+      <h1>Permit Requirements Assessment</h1>
+      <p>Answer questions about your event to generate a tailored checklist of permits you may need to investigate.</p>
+    </div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="intro">
+    <strong>How to use:</strong> Toggle each item ON if it applies to your event. Your personalized permit checklist will generate automatically below. This tool covers common permit types across Venue, Course, Equipment, Food &amp; Beverage, and Public Health categories. Always confirm specific requirements with your local municipal agencies — requirements vary by jurisdiction.
+  </div>
+
+  <div class="progress-bar">
+    <span class="label">Event Profile Completion</span>
+    <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+    <span class="progress-count" id="progressCount">0 / 20</span>
+  </div>
+
+  <div id="questionsArea"></div>
+
+  <div class="action-bar" style="margin-bottom:1rem">
+    <button class="btn btn-primary" onclick="generateResults()">Generate Permit Checklist</button>
+    <button class="btn btn-outline" onclick="resetAll()">Reset All</button>
+  </div>
+
+  <div class="results-section" id="resultsSection">
+    <div class="results-header">
+      <div>
+        <h2>Your Permit Checklist</h2>
+      </div>
+      <div style="text-align:right">
+        <div class="results-count-label">Permits to Investigate</div>
+        <div class="results-count" id="resultsCount">0</div>
+      </div>
+    </div>
+    <div class="results-body">
+      <div id="resultsBody"></div>
+
+      <div class="timeline-section">
+        <h3>Typical Permitting Process Timeline</h3>
+        <div class="timeline">
+          <div class="timeline-step">
+            <div class="timeline-dot"></div>
+            <div class="timeline-label">Define the Event</div>
+            <div class="timeline-who">Race Director</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-dot"></div>
+            <div class="timeline-label">Research &amp; Outreach</div>
+            <div class="timeline-who">Race Director</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-dot"></div>
+            <div class="timeline-label">Complete Applications</div>
+            <div class="timeline-who">Race Director</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-dot"></div>
+            <div class="timeline-label">Agency Review &amp; Approval</div>
+            <div class="timeline-who">Agency</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-dot"></div>
+            <div class="timeline-label">Permit Issuance</div>
+            <div class="timeline-who">Agency</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-dot"></div>
+            <div class="timeline-label">Resource Coordination</div>
+            <div class="timeline-who">RD + Agency</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-dot"></div>
+            <div class="timeline-label">Event Execution</div>
+            <div class="timeline-who">Race Director</div>
+          </div>
+          <div class="timeline-step">
+            <div class="timeline-dot"></div>
+            <div class="timeline-label">Post-Event Debrief</div>
+            <div class="timeline-who">RD + Agency</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="action-bar">
+        <button class="btn btn-navy" onclick="window.print()">Print Checklist</button>
+        <button class="btn btn-outline" onclick="copyChecklist()">Copy as Text</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  USA Triathlon Race Director Resource · Permit Requirements Assessment · Always verify with local agencies
+</div>
+
+<script>
+const DATA = [
+  {
+    category: 'Venue',
+    icon: 'venue',
+    items: [
+      {
+        id: 'venue_special',
+        question: 'Will you host a group activity at a public or private venue?',
+        hint: 'Parks, recreation areas, waterfront spaces, etc.',
+        permit: 'Special Event Permit',
+        desc: 'May be required to host a group activity at your event venue(s). This permit generally grants permission for the space rental and use.'
+      },
+      {
+        id: 'venue_sales',
+        question: 'Will you have revenue-generating activities on-site?',
+        hint: 'Merchandise sales, vendor booths, expo, etc.',
+        permit: 'On-Site Sales Authorization',
+        desc: 'Authorization may be required for revenue-generating activities on-site. The venue may require a revenue-share where they are entitled to a percentage of the funds.'
+      },
+      {
+        id: 'venue_assembly',
+        question: 'Will spectators or participants gather in an enclosed outdoor space?',
+        hint: 'Fenced finish area, enclosed expo, spectator corrals, etc.',
+        permit: 'Temporary Place of Assembly',
+        desc: 'May be required for outdoor venues where occupants will be gathering in an enclosed space. Establishes maximum occupancies and egress routes for the area.'
+      },
+      {
+        id: 'venue_solicit',
+        question: 'Will a non-profit organization solicit funds on-site?',
+        hint: 'Charitable fundraising, donation collection at the event',
+        permit: 'Public Solicitation License',
+        desc: 'May be required for non-profit organizations to solicit funds from the general public on-site at the event.'
+      }
+    ]
+  },
+  {
+    category: 'Course',
+    icon: 'course',
+    items: [
+      {
+        id: 'course_water',
+        question: 'Is the swim course on or near navigable waters?',
+        hint: 'Oceans, bays, rivers, lakes with public boat traffic',
+        permit: 'US Coast Guard Marine Event Permit',
+        desc: 'May be required if your event is being held on or near navigable waters. Consult with the authority that governs the body of water used for the swim course.'
+      },
+      {
+        id: 'course_streets',
+        question: 'Does the course use public streets, curb lanes, or sidewalks?',
+        hint: 'Bike course on roads, run course on streets/sidewalks',
+        permit: 'Street Event Permit',
+        desc: 'May be required for events that involve public streets, curb lanes or sidewalks. Inquire about local street use permits as well as any state requirements through the Department of Transportation.'
+      },
+      {
+        id: 'course_traffic',
+        question: 'Will you need formal traffic control plans?',
+        hint: 'Road closures, traffic detours, intersection management',
+        permit: 'Traffic Control Plans / Maintenance of Traffic (MOTs)',
+        desc: 'Work in conjunction with local law enforcement to determine traffic safety plans. Some jurisdictions will require submission of formal MOTs created by a registered professional engineer.'
+      },
+      {
+        id: 'course_infra',
+        question: 'Does your course require modifying existing street infrastructure?',
+        hint: 'Removing bollards, covering/modifying street signs, traffic signals',
+        permit: 'Infrastructure Modification Permit',
+        desc: 'If your course requires any modification to existing infrastructure such as bollards, street signs, or traffic signals, a permit may be required.'
+      }
+    ]
+  },
+  {
+    category: 'Equipment',
+    icon: 'equip',
+    items: [
+      {
+        id: 'equip_struct',
+        question: 'Will you erect temporary structures on-site?',
+        hint: 'Tents, stages, platforms, trussing, scaffolding',
+        permit: 'Temporary Structure Permit',
+        desc: 'May be required for the erection of temporary structures, platforms, stages, and/or trussing. Typically, there are size thresholds that outline the need for a permit (e.g., square footage of a tent or trussing height).'
+      },
+      {
+        id: 'equip_sound',
+        question: 'Will you have amplified sound at the event?',
+        hint: 'PA systems, music, announcer, start horn',
+        permit: 'Amplified Sound Permit',
+        desc: 'May be required to have amplified sound on-site. Take note of any sound ordinances that exist in the community that may prohibit sound during certain timeframes.'
+      },
+      {
+        id: 'equip_hydrant',
+        question: 'Will you use fire hydrants as a water source?',
+        hint: 'Misting stations, course water, wash-down areas',
+        permit: 'Hydrant Permit',
+        desc: 'May be required to use hydrants as a water source. Specific requirements may exist around the hydrant flushing process, sanitation measures, and the use of backflow prevention devices.'
+      },
+      {
+        id: 'equip_gen',
+        question: 'Will you use portable generators on-site?',
+        hint: 'Power for timing, PA, lighting, refrigeration, charging',
+        permit: 'Generator Permit',
+        desc: 'May be required for the use of portable generators. Specific requirements may exist for spill containment, distance from structures (tents, portajohns), and/or the presence of a fire extinguisher.'
+      },
+      {
+        id: 'equip_hours',
+        question: 'Will setup or breakdown happen outside standard business hours?',
+        hint: 'Early morning load-in, weekend install, overnight breakdown',
+        permit: 'After Hours Variance',
+        desc: 'May be necessary for any install/breakdown/use of equipment that happens outside of standard business hours or on the weekends.'
+      }
+    ]
+  },
+  {
+    category: 'Food & Beverage',
+    icon: 'fb',
+    items: [
+      {
+        id: 'fb_food',
+        question: 'Will food be sold or served on-site?',
+        hint: 'Food trucks, catering, concessions, athlete food service',
+        permit: 'Temporary Food Service Permit',
+        desc: 'May be required for the temporary sale or service of food on-site at the event.'
+      },
+      {
+        id: 'fb_flame',
+        question: 'Will there be open flames on-site?',
+        hint: 'Cooking grills, decorative fire pits, tiki torches',
+        permit: 'Cooking / Open Flame Permit',
+        desc: 'May be required for the use of open flames on-site, for cooking and/or decorative purposes.'
+      },
+      {
+        id: 'fb_alcohol',
+        question: 'Will beer, wine, or cider be served/sold?',
+        hint: 'Post-race beer garden, sponsor activation, VIP area',
+        permit: 'Temporary Beer, Wine, and Cider Permit',
+        desc: 'May be required to authorize the service or sale of beer, wine, and/or cider on-site at the event.'
+      },
+      {
+        id: 'fb_caterer',
+        question: 'Will alcoholic beverages be actively poured and served?',
+        hint: 'Bartending service vs. self-serve cooler',
+        permit: "Caterer's License",
+        desc: 'May be required to actively pour and serve alcoholic beverages on-site.'
+      }
+    ]
+  },
+  {
+    category: 'Public Health',
+    icon: 'health',
+    items: [
+      {
+        id: 'health_mass',
+        question: 'Is this a large-scale event requiring EMS on-site?',
+        hint: 'Check state thresholds for mass gathering permits',
+        permit: 'Health Department / Mass Gathering Permit',
+        desc: 'Large-scale events may be required to submit a permit for mass public gatherings to ensure the safe and adequate provision of EMS on-site at the event.'
+      },
+      {
+        id: 'health_sanit',
+        question: 'Will the event generate significant waste requiring collection/removal?',
+        hint: 'Porta-johns, trash collection, recycling, compost stations',
+        permit: 'Department of Sanitation Coordination',
+        desc: 'Consult with the Department of Sanitation for any trash collection/recycling regulations for the collection and removal of event waste.'
+      },
+      {
+        id: 'health_nepa',
+        question: 'Does the event take place on federal public land (trails, forests)?',
+        hint: 'Trail runs, gravel courses, cross-triathlon on public lands',
+        permit: 'NEPA Environmental Review',
+        desc: 'The National Environmental Policy Act (NEPA) may require federal agencies to conduct environmental reviews. This is common for trail, gravel, and cross-triathlon events on large stretches of public land.'
+      }
+    ]
+  }
+];
+
+let states = {};
+function init() {
+  const area = document.getElementById('questionsArea');
+  area.innerHTML = '';
+  let total = 0;
+  DATA.forEach(cat => {
+    const section = document.createElement('div');
+    section.className = 'question-section';
+    section.innerHTML = `<div class="section-label"><div class="section-icon ${cat.icon}">${cat.items.length}</div>${cat.category}</div>`;
+    cat.items.forEach(item => {
+      states[item.id] = false;
+      total++;
+      const card = document.createElement('div');
+      card.className = 'q-card';
+      card.id = 'card-' + item.id;
+      card.innerHTML = `
+        <div class="q-row" onclick="toggleItem('${item.id}')">
+          <div class="q-toggle"></div>
+          <div class="q-text">
+            <div class="q-title">${item.question}</div>
+            <div class="q-hint">${item.hint}</div>
+          </div>
+          <div class="q-status no">No</div>
+        </div>`;
+      section.appendChild(card);
+    });
+    area.appendChild(section);
+  });
+  updateProgress();
+}
+
+function toggleItem(id) {
+  states[id] = !states[id];
+  const card = document.getElementById('card-' + id);
+  const status = card.querySelector('.q-status');
+  if (states[id]) {
+    card.classList.add('active');
+    card.classList.remove('na');
+    status.textContent = 'Yes';
+    status.className = 'q-status yes';
+  } else {
+    card.classList.remove('active');
+    status.textContent = 'No';
+    status.className = 'q-status no';
+  }
+  updateProgress();
+  // Auto-update results if visible
+  if (document.getElementById('resultsSection').classList.contains('visible')) {
+    generateResults();
+  }
+}
+
+function updateProgress() {
+  const answered = Object.values(states).filter(v => v).length;
+  const total = Object.keys(states).length;
+  document.getElementById('progressCount').textContent = answered + ' / ' + total + ' applicable';
+  const pct = total > 0 ? (answered / total) * 100 : 0;
+  document.getElementById('progressFill').style.width = pct + '%';
+}
+
+function generateResults() {
+  const active = [];
+  DATA.forEach(cat => {
+    const catItems = cat.items.filter(item => states[item.id]);
+    if (catItems.length > 0) {
+      active.push({ category: cat.category, icon: cat.icon, items: catItems });
+    }
+  });
+
+  const totalPermits = active.reduce((sum, g) => sum + g.items.length, 0);
+  document.getElementById('resultsCount').textContent = totalPermits;
+
+  const body = document.getElementById('resultsBody');
+  body.innerHTML = '';
+
+  if (totalPermits === 0) {
+    body.innerHTML = '<div class="no-permits">No permits flagged based on your current selections. Toggle items above that apply to your event.</div>';
+  } else {
+    active.forEach(group => {
+      const div = document.createElement('div');
+      div.className = 'permit-group';
+      div.innerHTML = `<div class="permit-group-label"><span class="group-count">${group.items.length}</span>${group.category}</div>`;
+      group.items.forEach(item => {
+        const pi = document.createElement('div');
+        pi.className = 'permit-item';
+        pi.innerHTML = `
+          <div class="permit-check">✓</div>
+          <div>
+            <div class="permit-name">${item.permit}</div>
+            <div class="permit-desc">${item.desc}</div>
+          </div>`;
+        div.appendChild(pi);
+      });
+      body.appendChild(div);
+    });
+  }
+
+  const section = document.getElementById('resultsSection');
+  if (!section.classList.contains('visible')) {
+    section.classList.add('visible');
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+}
+
+function resetAll() {
+  Object.keys(states).forEach(id => {
+    states[id] = false;
+    const card = document.getElementById('card-' + id);
+    card.classList.remove('active', 'na');
+    const status = card.querySelector('.q-status');
+    status.textContent = 'No';
+    status.className = 'q-status no';
+  });
+  document.getElementById('resultsSection').classList.remove('visible');
+  updateProgress();
+}
+
+function copyChecklist() {
+  const active = [];
+  DATA.forEach(cat => {
+    const catItems = cat.items.filter(item => states[item.id]);
+    if (catItems.length > 0) active.push({ category: cat.category, items: catItems });
+  });
+  if (active.length === 0) { alert('No permits to copy.'); return; }
+
+  let text = 'PERMIT REQUIREMENTS CHECKLIST\n' + '='.repeat(40) + '\n\n';
+  active.forEach(group => {
+    text += group.category.toUpperCase() + '\n' + '-'.repeat(30) + '\n';
+    group.items.forEach(item => {
+      text += '☐ ' + item.permit + '\n  ' + item.desc + '\n\n';
+    });
+  });
+  text += '\nGenerated by USA Triathlon Permit Requirements Assessment Tool\nAlways verify specific requirements with your local municipal agencies.';
+
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(() => alert('Checklist copied to clipboard!')).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); alert('Checklist copied!'); }
+  catch(e) { alert('Copy failed. Please select and copy manually.'); }
+  document.body.removeChild(ta);
+}
+
+init();
+</script>
+</body>
+</html>
